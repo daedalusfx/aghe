@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ageh Spot Calculator</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+
+    <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet" type="text/css" />
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Vazirmatn', 'sans-serif'],
+                        mono: ['Fira Code', 'monospace'],
+                    },
+                    colors: {
+                        brand: {
+                            500: '#22c55e',
+                            600: '#16a34a'
+                        },
+                        dark: {
+                            bg: '#0a0a0a',
+                            card: '#171717',
+                            input: '#262626'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body { font-family: 'Vazirmatn', sans-serif; }
+        [x-cloak] { display: none !important; }
+    </style>
+</head>
+
+<body class="bg-dark-bg text-gray-100 min-h-screen flex flex-col"
+      x-data="spotApp()">
+
+
+<header class="border-b border-gray-800 bg-dark-card/70 backdrop-blur-md sticky top-0 z-50">
+
+    <!-- Disclaimer Bar -->
+    <div class="bg-amber-500/10 border-b border-amber-500/20">
+        <div class="max-w-3xl mx-auto px-4 py-2 text-xs text-amber-400 leading-relaxed">
+            ⚠️ این ابزار صرفاً جهت شبیه‌سازی سناریوهای سرمایه‌گذاری طراحی شده و توصیه مالی محسوب نمی‌شود.
+            بازارهای مالی دارای ریسک ذاتی بوده و امکان از دست رفتن بخشی یا تمام سرمایه وجود دارد.
+            مسئولیت کلیه تصمیمات سرمایه‌گذاری بر عهده کاربر است.
+        </div>
+    </div>
+
+    <!-- Main Header -->
+    <div class="max-w-3xl mx-auto px-4 py-4 flex items-center gap-3">
+        <div class="w-10 h-10 bg-brand-600 rounded-xl flex items-center justify-center">
+            💰
+        </div>
+        <div>
+            <h1 class="text-xl font-bold text-brand-500">Ageh – Spot Calculator</h1>
+            <p class="text-xs text-gray-500">محاسبه سناریوی سرمایه‌گذاری اسپات</p>
+        </div>
+    </div>
+</header>
+
+
+
+
+
+
+
+
+  <main class="flex-1 px-4 w-full py-8 space-y-6" style="
+    display: flex;
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 1rem;
+    justify-content: space-evenly;
+
+">
+
+    <div class="space-y-6">
+
+        <!-- Asset Selection -->
+        <div class="bg-dark-card rounded-2xl p-5 border border-gray-800">
+            <label class="block text-sm text-gray-400 mb-2">دارایی</label>
+            <select x-model="form.symbol"
+                class="w-full bg-dark-input border border-gray-700 rounded-xl py-3 px-4 text-white focus:outline-none focus:border-brand-500">
+                <option value="BTC">Bitcoin (BTC)</option>
+                <option value="ETH">Ethereum (ETH)</option>
+                <option value="SOL">Solana (SOL)</option>
+                <option value="PAXG">Pax Gold (PAXG)</option>
+            </select>
+        </div>
+
+        <!-- Investment & Prices -->
+        <div class="grid md:grid-cols-3 gap-4">
+
+            <div class="bg-dark-card rounded-2xl p-5 border border-gray-800">
+                <label class="block text-sm text-gray-400 mb-2">میزان سرمایه ($)</label>
+                <input type="number" x-model.number="form.investment"
+                    class="w-full bg-dark-input border border-gray-700 rounded-xl py-3 px-4 text-white font-mono focus:outline-none focus:border-brand-500"
+                    placeholder="0">
+            </div>
+
+            <div class="bg-dark-card rounded-2xl p-5 border border-gray-800">
+                <label class="block text-sm text-gray-400 mb-2">قیمت ورود (Entry)</label>
+                <input type="number" x-model.number="form.entryPrice"
+                    class="w-full bg-dark-input border border-gray-700 rounded-xl py-3 px-4 text-white font-mono focus:outline-none focus:border-brand-500"
+                    placeholder="0">
+            </div>
+
+            <div class="bg-dark-card rounded-2xl p-5 border border-gray-800">
+                <label class="block text-sm text-gray-400 mb-2">قیمت هدف (Target)</label>
+                <input type="number" x-model.number="form.targetPrice"
+                    class="w-full bg-dark-input border border-gray-700 rounded-xl py-3 px-4 text-white font-mono focus:outline-none focus:border-brand-500"
+                    placeholder="0">
+            </div>
+        </div>
+
+        <!-- Growth Slider -->
+        <div class="bg-dark-card rounded-2xl p-5 border border-gray-800">
+            <div class="flex justify-between mb-2 text-sm">
+                <span class="text-gray-400">سناریو رشد</span>
+                <span class="text-brand-500 font-mono" x-text="growthPercent + '%' "></span>
+            </div>
+            <input type="range" min="-50" max="200" step="1"
+                   x-model.number="growthSlider"
+                   @input="updateTargetFromSlider()"
+                   class="w-full accent-brand-500">
+        </div>
+
+        <!-- Result Card -->
+        <div class="bg-gradient-to-br from-gray-800 to-gray-900 rounded-2xl p-6 border border-gray-700 text-center space-y-4">
+            <p class="text-gray-400 text-sm">سود / زیان تخمینی</p>
+
+            <div class="text-4xl font-bold font-mono"
+                 :class="calculatedProfit >= 0 ? 'text-brand-500' : 'text-red-500'"
+                 x-text="formatCurrency(calculatedProfit)"></div>
+
+            <div class="inline-block px-4 py-1 rounded-full border border-gray-700 text-sm font-mono"
+                 :class="calculatedROI >= 0 ? 'text-brand-400' : 'text-red-400'"
+                 x-text="(calculatedROI >= 0 ? '+' : '') + calculatedROI.toFixed(2) + '%'">
+            </div>
+
+            <div class="grid grid-cols-2 gap-4 pt-4 border-t border-gray-700 text-sm">
+                <div>
+                    <p class="text-gray-500 text-xs">ارزش نهایی</p>
+                    <p class="font-mono" x-text="formatCurrency(finalValue)"></p>
+                </div>
+                <div>
+                    <p class="text-gray-500 text-xs">مقدار دارایی</p>
+                    <p class="font-mono" x-text="assetAmount.toFixed(8)"></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Buttons -->
+        <div class="grid grid-cols-2 gap-4">
+            <button @click="resetForm()"
+                class="py-3 rounded-xl border border-gray-700 text-gray-400 hover:bg-gray-800 transition">
+                ریست
+            </button>
+            <button @click="saveScenario()"
+                class="py-3 rounded-xl bg-brand-600 hover:bg-brand-500 text-white transition">
+                ذخیره سناریو
+            </button>
+        </div>
+
+    </div>
+
+
+
+    <div class="wrappers-charts">
+
+        <!-- TradingView Widget BEGIN -->
+<div class="tradingview-widget-container">
+  <div class="tradingview-widget-container__widget"></div>
+  <div class="tradingview-widget-copyright"><a href="https://www.tradingview.com/markets/" rel="noopener nofollow" target="_blank"><span class="blue-text">World markets</span></a><span class="trademark"> by TradingView</span></div>
+  <script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-market-overview.js" async>
+  {
+  "colorTheme": "dark",
+  "dateRange": "12M",
+  "locale": "en",
+  "largeChartUrl": "",
+  "isTransparent": false,
+  "showFloatingTooltip": false,
+  "plotLineColorGrowing": "rgba(41, 98, 255, 1)",
+  "plotLineColorFalling": "rgba(41, 98, 255, 1)",
+  "gridLineColor": "rgba(240, 243, 250, 0)",
+  "scaleFontColor": "#DBDBDB",
+  "belowLineFillColorGrowing": "rgba(41, 98, 255, 0.12)",
+  "belowLineFillColorFalling": "rgba(41, 98, 255, 0.12)",
+  "belowLineFillColorGrowingBottom": "rgba(41, 98, 255, 0)",
+  "belowLineFillColorFallingBottom": "rgba(41, 98, 255, 0)",
+  "symbolActiveColor": "rgba(41, 98, 255, 0.12)",
+  "tabs": [
+    {
+      "title": "Indices",
+      "symbols": [
+        {
+          "s": "OANDA:XAUUSD",
+          "d": "gold",
+          "logoid": "metal/gold",
+          "currency-logoid": "country/US"
+        },
+        {
+          "s": "BINANCE:BTCUSDT",
+          "d": "bitcoin",
+          "base-currency-logoid": "crypto/XTVCBTC",
+          "currency-logoid": "crypto/XTVCUSDT"
+        },
+        {
+          "s": "BINANCE:ETHUSD",
+          "d": "ETH",
+          "base-currency-logoid": "crypto/XTVCETH",
+          "currency-logoid": "country/US"
+        },
+        {
+          "s": "BINANCE:SOLUSDT",
+          "d": "solana",
+          "base-currency-logoid": "crypto/XTVCSOL",
+          "currency-logoid": "crypto/XTVCUSDT"
+        }
+      ],
+      "originalTitle": "Indices"
+    }
+  ],
+  "support_host": "https://www.tradingview.com",
+  "backgroundColor": "#0f0f0f",
+  "width": "400",
+  "height": "550",
+  "showSymbolLogo": true,
+  "showChart": true
+}
+  </script>
+</div>
+<!-- TradingView Widget END -->
+        <!-- ورودی‌ها -->
+</div>
+
+</main>
+
+<script>
+function spotApp() {
+    return {
+        growthSlider: 0,
+        form: {
+            symbol: 'BTC',
+            investment: 1000,
+            entryPrice: 60000,
+            targetPrice: 65000
+        },
+
+        get assetAmount() {
+            if (!this.form.investment || !this.form.entryPrice) return 0;
+            return this.form.investment / this.form.entryPrice;
+        },
+
+        get finalValue() {
+            if (!this.assetAmount || !this.form.targetPrice) return 0;
+            return this.assetAmount * this.form.targetPrice;
+        },
+
+        get calculatedProfit() {
+            return this.finalValue - this.form.investment;
+        },
+
+        get calculatedROI() {
+            if (!this.form.investment) return 0;
+            return (this.calculatedProfit / this.form.investment) * 100;
+        },
+
+        get growthPercent() {
+            if (!this.form.entryPrice || !this.form.targetPrice) return 0;
+            return (((this.form.targetPrice - this.form.entryPrice) / this.form.entryPrice) * 100).toFixed(2);
+        },
+
+        updateTargetFromSlider() {
+            if (!this.form.entryPrice) return;
+            const percent = this.growthSlider / 100;
+            this.form.targetPrice = parseFloat((this.form.entryPrice * (1 + percent)).toFixed(2));
+        },
+
+        formatCurrency(amount) {
+            const sign = amount >= 0 ? '+' : '-';
+            return sign + '$' + Math.abs(amount).toFixed(2);
+        },
+
+        resetForm() {
+            this.form.investment = 1000;
+            this.form.entryPrice = 60000;
+            this.growthSlider = 0;
+            this.updateTargetFromSlider();
+        },
+
+        saveScenario() {
+            const scenario = {
+                ...this.form,
+                profit: this.calculatedProfit,
+                roi: this.calculatedROI,
+                date: new Date().toISOString()
+            };
+            console.log('Saved Scenario:', scenario);
+            alert('سناریو ذخیره شد ✅');
+        }
+    }
+}
+</script>
+
+</body>
+</html>
