@@ -55,7 +55,7 @@
 
 ```bash
 # ۱. کلون کردن مخزن
-git clone https://github.com/your-username/ageh-spot-calculator.git
+git clone https://github.com/daedalusfx/aghe.git
 cd ageh-spot-calculator
 
 # ۲. باز کردن فایل در مرورگر
@@ -138,7 +138,7 @@ ageh-spot-calculator/
 
 ```bash
 # 1. Clone the repository
-git clone https://github.com/your-username/ageh-spot-calculator.git
+git clone https://github.com/daedalusfx/aghe.git
 cd ageh-spot-calculator
 
 # 2. Open in browser
